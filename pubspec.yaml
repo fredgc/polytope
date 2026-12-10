@@ -21,7 +21,7 @@
 name: polytope
 description: "A drawing app for polytopes."
 publish_to: 'none'
-version: 2.3.0+9
+version: 2.4.0+10
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

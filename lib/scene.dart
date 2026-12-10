@@ -502,6 +502,8 @@ class Scene {
     final delta = _arrowDelta(key);
     if (delta != null) {
       final (dx, dy) = delta;
+      final holdDx = dx * 0.2;
+      final holdDy = dy * 0.2;
       if (event is KeyDownEvent) {
         if (_heldArrowKey != key) {
           _arrowHoldTimer?.cancel();
@@ -510,11 +512,11 @@ class Scene {
           _arrowLongPressed = false;
           _arrowHoldTimer = Timer(const Duration(milliseconds: 250), () {
             _arrowLongPressed = true;
-            applyDragDelta(dx, dy);
+            applyDragDelta(holdDx, holdDy);
             _arrowRepeatTimer?.cancel();
             _arrowRepeatTimer = Timer.periodic(
               const Duration(milliseconds: 33),
-              (_) => applyDragDelta(dx, dy),
+              (_) => applyDragDelta(holdDx, holdDy),
             );
           });
         }
@@ -524,11 +526,11 @@ class Scene {
         if (_heldArrowKey == key && !_arrowLongPressed) {
           _arrowHoldTimer?.cancel();
           _arrowLongPressed = true;
-          applyDragDelta(dx, dy);
+          applyDragDelta(holdDx, holdDy);
           _arrowRepeatTimer?.cancel();
           _arrowRepeatTimer = Timer.periodic(
             const Duration(milliseconds: 33),
-            (_) => applyDragDelta(dx, dy),
+            (_) => applyDragDelta(holdDx, holdDy),
           );
         }
         return KeyEventResult.handled;
@@ -544,7 +546,7 @@ class Scene {
           _arrowLongPressed = false;
           if (!wasLongPress) {
             if (movement == CameraMovement.rotate3) {
-              addSpin(dx * 4.0, dy * 4.0);
+              addSpin(dx, dy);
             } else {
               applyDragDelta(dx, dy);
             }

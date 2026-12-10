@@ -1,23 +1,14 @@
 # Polytop
 
-Das Wort„Polytop“bezeichnet die Verallgemeinerung eines Polygons oder
+Das Wort „Polytop“ bezeichnet die Verallgemeinerung eines Polygons oder
 Polyeders auf beliebige Dimensionen. Wir bezeichnen die Begrenzungen eines
-Polytops als„Zellen“, was der Verallgemeinerung von Seiten oder Flächen
-entspricht.
+Polytops als „Zellen“, was der Verallgemeinerung von Seiten oder Flächen
+entspricht. Jede Zelle eines n-Polytops ist ein (n-1)-Polytop.
 
 Dieses Programm behandelt ausschließlich regelmäßige konvexe Polytope. Das
 bedeutet, dass alle Zellen und Winkel untereinander kongruent sind. In 3
 Dimensionen werden die fünf regelmäßigen Polytope als platonische Körper
 bezeichnet.
-
-| jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop                          |
-| --------- | --------- | --------------------------------------------------------- |
-| jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop                          |
-| jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop                          |
-| jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop                          |
-| jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop                          |
-| jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop                          |
-| jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop | jede Zelle ist ein (n-1)-Polytop                          |
 
 ## Typen
 
@@ -39,7 +30,8 @@ Würfels. In jeder Dimension existiert ein Hyperwürfel.
 Ein n-dimensionales Kreuzpolytop entsteht, indem man von einem
 (n-1)-dimensionalen Würfel ausgeht und einen Punkt oberhalb sowie einen Punkt
 unterhalb hinzufügt und jeden Eckpunkt mit beiden neuen Punkten verbindet. In
-jeder Dimension existiert ein Kreuzpolytop.
+jeder Dimension existiert ein Kreuzpolytop. In drei Dimensionen ist das
+Kreuzpolytop ein Oktaeder.
 
 ### Dodekaeder
 
@@ -54,3 +46,15 @@ Flächen.
 ### 24-Zell
 
 Das 24-Zell existiert nur in 4 Dimensionen und besitzt 24 oktaedrische Zellen.
+
+### 120-Zell
+
+Das 120-Zell existiert nur in 4 Dimensionen und besitzt 120 dodekaedrische
+Zellen, 600 Eckpunkte und 1.200 Kanten. Es ist das 4-dimensionale Analogon des
+Dodekaeders und dual zum 600-Zell.
+
+### 600-Zell
+
+Das 600-Zell existiert nur in 4 Dimensionen und besitzt 600 tetraedrische
+Zellen, 120 Eckpunkte und 720 Kanten. Es ist das 4-dimensionale Analogon des
+Ikosaeders und dual zum 120-Zell.
