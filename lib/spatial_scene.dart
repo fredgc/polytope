@@ -97,11 +97,15 @@ class SpatialScene {
   /// Overall scale factor for world space (in meters, e.g. 0.35m radius).
   double worldScale = 0.35;
 
-  /// Default radii in meters.
-  double vertexRadius = 0.018;
-  double edgeRadius = 0.007;
-  double sliceVertexRadius = 0.024;
-  double sliceEdgeRadius = 0.010;
+  /// Base radii in meters at default thickness/size setting (2.0).
+  static const double baseVertexRadius = 0.012;
+  static const double baseEdgeRadius = 0.007;
+
+  /// Active radii in meters (updated from Settings in [updateFromScene]).
+  double vertexRadius = baseVertexRadius;
+  double edgeRadius = baseEdgeRadius;
+  double sliceVertexRadius = baseVertexRadius;
+  double sliceEdgeRadius = baseEdgeRadius;
 
   final List<SphereInstance> spheres = [];
   final List<CylinderInstance> cylinders = [];
@@ -117,6 +121,14 @@ class SpatialScene {
 
   /// Updates spatial geometry from the 2D [scene].
   void updateFromScene(Scene scene) {
+    final double polyEdgeScale = Scene.poly_edge_thickness.value / 2.0;
+    final double sliceEdgeScale = Slice.slice_edge_thickness.value / 2.0;
+    final double vertexScale = Scene.vertex_radius.value / 2.0;
+    edgeRadius = baseEdgeRadius * polyEdgeScale;
+    sliceEdgeRadius = baseEdgeRadius * sliceEdgeScale;
+    vertexRadius = baseVertexRadius * vertexScale;
+    sliceVertexRadius = baseVertexRadius * vertexScale;
+
     update(
       scene.polytope,
       scene.slice,
@@ -228,6 +240,21 @@ class SpatialScene {
     }
 
     // 4. Pack into contiguous Float32List buffers for GPU upload.
+    _packBuffers();
+  }
+
+  /// Replaces the scene with custom sphere and cylinder instances (e.g. XR
+  /// hand pointers) and packs GPU buffers.
+  void setCustomInstances(
+    List<SphereInstance> customSpheres,
+    List<CylinderInstance> customCylinders,
+  ) {
+    spheres
+      ..clear()
+      ..addAll(customSpheres);
+    cylinders
+      ..clear()
+      ..addAll(customCylinders);
     _packBuffers();
   }
 

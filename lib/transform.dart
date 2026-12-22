@@ -82,6 +82,26 @@ class CoordinateTransform {
     }
   }
 
+  /// Returns the object-space unit vector that maps to the view-space
+  /// axis [dim - 1] (e.g., x4 for 4D polytopes) under the current rotation.
+  Vector sliceDirection(int dim) {
+    final int row = (dim - 1).clamp(0, A.length - 1);
+    final Vector v = Vector();
+    double sumSq = 0.0;
+    for (int j = 0; j < Vector.d; j++) {
+      v.x[j] = A[row][j];
+      sumSq += v.x[j] * v.x[j];
+    }
+    if (sumSq < 1e-12) {
+      return Vector.unit(row);
+    }
+    final double invLen = 1.0 / math.sqrt(sumSq);
+    for (int j = 0; j < Vector.d; j++) {
+      v.x[j] *= invLen;
+    }
+    return v;
+  }
+
   void resetRotation() {
     for (int i = 0; i < A.length; i++) {
       A[i] = List.filled(Vector.d, 0.0);

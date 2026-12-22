@@ -57,28 +57,29 @@ class Slice with ChangeNotifier {
   // The list points is transformed by the scene when the rotation matrix is update.
   // The list of drawables are drawn by the scene.
   Slice(Polytope polytope, List<Point> points, List<Drawable> drawables,
-      VoidCallback startAnimation) {
+      VoidCallback startAnimation,
+      {Vector? direction}) {
     slider.startAnimation = startAnimation;
     slider.addListener(onSliderChanged);
-    Vector direction = Vector.unit(polytope.dim - 1);
+    final Vector sliceDir = direction ?? Vector.unit(polytope.dim - 1);
     Map<Polytope, Intersection> map = {};
     List<double> transitions = [];
     // Each vertex is a singular slide dot.
     for (var p in polytope.vertices) {
-      Intersection dot = SingularDot(p, direction, slice_color.value);
+      Intersection dot = SingularDot(p, sliceDir, slice_color.value);
       drawables.add(dot);
       map[p] = dot;
       intersections.add(dot);
       transitions.add(dot.min);
     }
     for (var edge in polytope.edges) {
-      Intersection sl = sliceEdge(map, points, edge, direction);
+      Intersection sl = sliceEdge(map, points, edge, sliceDir);
       drawables.add(sl);
       intersections.add(sl);
       map[edge] = sl;
     }
     for (var face in polytope.faces) {
-      sliceFace(map, drawables, face, direction);
+      sliceFace(map, drawables, face, sliceDir);
     }
     slider.addSticky(transitions);
     slider.autoRange();

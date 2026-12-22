@@ -13,7 +13,6 @@
 // limitations under the License.
 
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
@@ -285,9 +284,7 @@ class PolyAppWidgetState extends State<PolyAppWidget>
     List<Widget> list = [];
     final isCompact = MediaQuery.sizeOf(context).width < 600;
     if (!_narrow && !isCompact) _getOtherButtons(list, context);
-    if (widget.xr.supported &&
-        !kReleaseMode &&
-        !Settings.instance.is_android_tv) {
+    if (widget.xr.supported && !Settings.instance.is_android_tv) {
       list.add(
           _makeButton(context.l10n.switchToArTooltip, Icons.view_in_ar, () {
         print("RED: switch to XR.");
