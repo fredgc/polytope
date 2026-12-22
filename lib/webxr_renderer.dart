@@ -26,14 +26,20 @@ class WebXRRenderer {
 
   web.WebGLProgram? _sphereProgram;
   web.WebGLProgram? _cylinderProgram;
+  web.WebGLProgram? _lineProgram;
 
   web.WebGLVertexArrayObject? _sphereVao;
   web.WebGLBuffer? _sphereInstanceVbo;
   int _sphereIndexCount = 0;
 
   web.WebGLVertexArrayObject? _cylinderVao;
+  web.WebGLVertexArrayObject? _lineVao;
   web.WebGLBuffer? _cylinderInstanceVbo;
   int _cylinderIndexCount = 0;
+
+  web.WebGLProgram? _panelProgram;
+  web.WebGLVertexArrayObject? _panelVao;
+  web.WebGLTexture? _panelTexture;
 
   bool _initialized = false;
   bool get isInitialized => _initialized;
@@ -47,14 +53,23 @@ class WebXRRenderer {
         _createProgram(_sphereVertexShaderSource, _fragmentShaderSource);
     _cylinderProgram =
         _createProgram(_cylinderVertexShaderSource, _fragmentShaderSource);
+    _lineProgram =
+        _createProgram(_lineVertexShaderSource, _lineFragmentShaderSource);
+    _panelProgram =
+        _createProgram(_panelVertexShaderSource, _panelFragmentShaderSource);
 
-    if (_sphereProgram == null || _cylinderProgram == null) {
+    if (_sphereProgram == null ||
+        _cylinderProgram == null ||
+        _lineProgram == null ||
+        _panelProgram == null) {
       print('RED: WebXRRenderer failed to compile shader programs.');
       return;
     }
 
     _initSphereGeometry();
     _initCylinderGeometry();
+    _initLineVao();
+    _initPanelGeometry();
     _initialized = true;
   }
 
@@ -308,13 +323,48 @@ class WebXRRenderer {
     gl.bindVertexArray(null);
   }
 
+  void _initLineVao() {
+    // Reuses _cylinderInstanceVbo (12 floats = 48 bytes per edge).
+    final vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    _lineVao = vao;
+
+    gl.bindBuffer(web.WebGLRenderingContext.ARRAY_BUFFER, _cylinderInstanceVbo);
+    const int stride = 12 * 4;
+    // location 2: aP1 (vec3)
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(
+        2, 3, web.WebGLRenderingContext.FLOAT, false, stride, 0);
+    gl.vertexAttribDivisor(2, 1);
+    // location 3: aP2 (vec3)
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(
+        3, 3, web.WebGLRenderingContext.FLOAT, false, stride, 3 * 4);
+    gl.vertexAttribDivisor(3, 1);
+    // location 5: aCylinderColor (vec4)
+    gl.enableVertexAttribArray(5);
+    gl.vertexAttribPointer(
+        5, 4, web.WebGLRenderingContext.FLOAT, false, stride, 7 * 4);
+    gl.vertexAttribDivisor(5, 1);
+
+    gl.bindVertexArray(null);
+  }
+
   /// Renders the spatial scene for an eye view with given [projectionMatrix],
   /// [viewMatrix], and optional [modelMatrix].
+  ///
+  /// When [uploadBuffers] is `false`, reuses the currently bound GPU instance
+  /// buffers (useful when rendering the same scene for a second eye or when
+  /// the scene has not changed since the previous frame).
+  /// When [wireframe] is `true`, draws edges as fast instanced `gl.LINES`
+  /// instead of 3D cylinders and spheres.
   void render({
     required SpatialScene spatialScene,
     required Float32List projectionMatrix,
     required Float32List viewMatrix,
     Float32List? modelMatrix,
+    bool uploadBuffers = true,
+    bool wireframe = false,
   }) {
     if (!_initialized) return;
 
@@ -325,6 +375,35 @@ class WebXRRenderer {
 
     final effectiveModelMatrix = modelMatrix ?? defaultModelMatrix();
 
+    if (wireframe) {
+      if (spatialScene.cylinderCount > 0) {
+        gl.useProgram(_lineProgram);
+        _setLineUniforms(
+            _lineProgram!, projectionMatrix, viewMatrix, effectiveModelMatrix);
+
+        gl.bindBuffer(
+            web.WebGLRenderingContext.ARRAY_BUFFER, _cylinderInstanceVbo);
+        if (uploadBuffers) {
+          gl.bufferData(
+            web.WebGLRenderingContext.ARRAY_BUFFER,
+            spatialScene.cylinderBuffer.toJS,
+            web.WebGLRenderingContext.DYNAMIC_DRAW,
+          );
+        }
+
+        gl.bindVertexArray(_lineVao);
+        gl.drawArraysInstanced(
+          web.WebGLRenderingContext.LINES,
+          0,
+          2,
+          spatialScene.cylinderCount,
+        );
+      }
+      gl.bindVertexArray(null);
+      gl.useProgram(null);
+      return;
+    }
+
     // 1. Render Cylinders (Tubes)
     if (spatialScene.cylinderCount > 0) {
       gl.useProgram(_cylinderProgram);
@@ -333,11 +412,13 @@ class WebXRRenderer {
 
       gl.bindBuffer(
           web.WebGLRenderingContext.ARRAY_BUFFER, _cylinderInstanceVbo);
-      gl.bufferData(
-        web.WebGLRenderingContext.ARRAY_BUFFER,
-        spatialScene.cylinderBuffer.toJS,
-        web.WebGLRenderingContext.DYNAMIC_DRAW,
-      );
+      if (uploadBuffers) {
+        gl.bufferData(
+          web.WebGLRenderingContext.ARRAY_BUFFER,
+          spatialScene.cylinderBuffer.toJS,
+          web.WebGLRenderingContext.DYNAMIC_DRAW,
+        );
+      }
 
       gl.bindVertexArray(_cylinderVao);
       gl.drawElementsInstanced(
@@ -356,11 +437,13 @@ class WebXRRenderer {
           _sphereProgram!, projectionMatrix, viewMatrix, effectiveModelMatrix);
 
       gl.bindBuffer(web.WebGLRenderingContext.ARRAY_BUFFER, _sphereInstanceVbo);
-      gl.bufferData(
-        web.WebGLRenderingContext.ARRAY_BUFFER,
-        spatialScene.sphereBuffer.toJS,
-        web.WebGLRenderingContext.DYNAMIC_DRAW,
-      );
+      if (uploadBuffers) {
+        gl.bufferData(
+          web.WebGLRenderingContext.ARRAY_BUFFER,
+          spatialScene.sphereBuffer.toJS,
+          web.WebGLRenderingContext.DYNAMIC_DRAW,
+        );
+      }
 
       gl.bindVertexArray(_sphereVao);
       gl.drawElementsInstanced(
@@ -373,6 +456,116 @@ class WebXRRenderer {
     }
 
     gl.bindVertexArray(null);
+    gl.useProgram(null);
+  }
+
+  void _initPanelGeometry() {
+    // Unit quad in XY centered at origin: x in [-0.5, 0.5], y in [-0.5, 0.5],
+    // with UV (0, 0) at top-left and (1, 1) at bottom-right to match Canvas2D.
+    final verts = Float32List.fromList([
+      // x, y, u, v
+      -0.5, 0.5, 0.0, 0.0,
+      -0.5, -0.5, 0.0, 1.0,
+      0.5, 0.5, 1.0, 0.0,
+      0.5, -0.5, 1.0, 1.0,
+    ]);
+
+    _panelVao = gl.createVertexArray();
+    gl.bindVertexArray(_panelVao);
+
+    final vbo = gl.createBuffer();
+    gl.bindBuffer(web.WebGLRenderingContext.ARRAY_BUFFER, vbo);
+    gl.bufferData(
+      web.WebGLRenderingContext.ARRAY_BUFFER,
+      verts.toJS,
+      web.WebGLRenderingContext.STATIC_DRAW,
+    );
+
+    const stride = 4 * 4;
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(
+        0, 2, web.WebGLRenderingContext.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(
+        1, 2, web.WebGLRenderingContext.FLOAT, false, stride, 2 * 4);
+
+    gl.bindVertexArray(null);
+
+    _panelTexture = gl.createTexture();
+    gl.bindTexture(web.WebGLRenderingContext.TEXTURE_2D, _panelTexture);
+    gl.texParameteri(
+      web.WebGLRenderingContext.TEXTURE_2D,
+      web.WebGLRenderingContext.TEXTURE_MIN_FILTER,
+      web.WebGLRenderingContext.LINEAR,
+    );
+    gl.texParameteri(
+      web.WebGLRenderingContext.TEXTURE_2D,
+      web.WebGLRenderingContext.TEXTURE_MAG_FILTER,
+      web.WebGLRenderingContext.LINEAR,
+    );
+    gl.texParameteri(
+      web.WebGLRenderingContext.TEXTURE_2D,
+      web.WebGLRenderingContext.TEXTURE_WRAP_S,
+      web.WebGLRenderingContext.CLAMP_TO_EDGE,
+    );
+    gl.texParameteri(
+      web.WebGLRenderingContext.TEXTURE_2D,
+      web.WebGLRenderingContext.TEXTURE_WRAP_T,
+      web.WebGLRenderingContext.CLAMP_TO_EDGE,
+    );
+    gl.bindTexture(web.WebGLRenderingContext.TEXTURE_2D, null);
+  }
+
+  /// Uploads an offscreen 2D canvas to the panel texture.
+  void uploadPanelCanvas(web.HTMLCanvasElement canvas) {
+    if (!_initialized || _panelTexture == null) return;
+    gl.bindTexture(web.WebGLRenderingContext.TEXTURE_2D, _panelTexture);
+    gl.texImage2D(
+      web.WebGLRenderingContext.TEXTURE_2D,
+      0,
+      web.WebGLRenderingContext.RGBA,
+      web.WebGLRenderingContext.RGBA.toJS,
+      web.WebGLRenderingContext.UNSIGNED_BYTE.toJS,
+      canvas,
+    );
+    gl.bindTexture(web.WebGLRenderingContext.TEXTURE_2D, null);
+  }
+
+  /// Renders the floating textured 3D menu quad.
+  void renderPanel({
+    required Float32List projectionMatrix,
+    required Float32List viewMatrix,
+    required Float32List modelMatrix,
+  }) {
+    if (!_initialized || _panelProgram == null || _panelTexture == null) return;
+
+    gl.enable(web.WebGLRenderingContext.DEPTH_TEST);
+    gl.enable(web.WebGLRenderingContext.BLEND);
+    gl.blendFunc(
+      web.WebGLRenderingContext.SRC_ALPHA,
+      web.WebGLRenderingContext.ONE_MINUS_SRC_ALPHA,
+    );
+
+    gl.useProgram(_panelProgram);
+    final uProj = gl.getUniformLocation(_panelProgram!, 'uProjectionMatrix');
+    final uView = gl.getUniformLocation(_panelProgram!, 'uViewMatrix');
+    final uModel = gl.getUniformLocation(_panelProgram!, 'uModelMatrix');
+    final uTex = gl.getUniformLocation(_panelProgram!, 'uTexture');
+
+    gl.uniformMatrix4fv(uProj, false, projectionMatrix.toJS);
+    gl.uniformMatrix4fv(uView, false, viewMatrix.toJS);
+    gl.uniformMatrix4fv(uModel, false, modelMatrix.toJS);
+
+    gl.activeTexture(web.WebGLRenderingContext.TEXTURE0);
+    gl.bindTexture(web.WebGLRenderingContext.TEXTURE_2D, _panelTexture);
+    gl.uniform1i(uTex, 0);
+
+    gl.bindVertexArray(_panelVao);
+    gl.drawArrays(web.WebGLRenderingContext.TRIANGLE_STRIP, 0, 4);
+
+    gl.bindVertexArray(null);
+    gl.bindTexture(web.WebGLRenderingContext.TEXTURE_2D, null);
+    gl.disable(web.WebGLRenderingContext.BLEND);
     gl.useProgram(null);
   }
 
@@ -500,6 +693,83 @@ void main() {
   vNormal = normalize(mat3(uModelMatrix) * localNormal);
   vColor = aCylinderColor;
   gl_Position = uProjectionMatrix * uViewMatrix * worldPos;
+}
+''';
+
+  void _setLineUniforms(
+    web.WebGLProgram program,
+    Float32List projectionMatrix,
+    Float32List viewMatrix,
+    Float32List modelMatrix,
+  ) {
+    final uProj = gl.getUniformLocation(program, 'uProjectionMatrix');
+    final uView = gl.getUniformLocation(program, 'uViewMatrix');
+    final uModel = gl.getUniformLocation(program, 'uModelMatrix');
+
+    gl.uniformMatrix4fv(uProj, false, projectionMatrix.toJS);
+    gl.uniformMatrix4fv(uView, false, viewMatrix.toJS);
+    gl.uniformMatrix4fv(uModel, false, modelMatrix.toJS);
+  }
+
+  static const String _lineVertexShaderSource = '''#version 300 es
+precision highp float;
+
+layout(location = 2) in vec3 aP1;
+layout(location = 3) in vec3 aP2;
+layout(location = 5) in vec4 aCylinderColor;
+
+uniform mat4 uProjectionMatrix;
+uniform mat4 uViewMatrix;
+uniform mat4 uModelMatrix;
+
+out vec4 vColor;
+
+void main() {
+  vec3 pos = (gl_VertexID == 0) ? aP1 : aP2;
+  vColor = aCylinderColor;
+  gl_Position = uProjectionMatrix * uViewMatrix * uModelMatrix * vec4(pos, 1.0);
+}
+''';
+
+  static const String _lineFragmentShaderSource = '''#version 300 es
+precision highp float;
+
+in vec4 vColor;
+out vec4 fragColor;
+
+void main() {
+  fragColor = vColor;
+}
+''';
+
+  static const String _panelVertexShaderSource = '''#version 300 es
+precision highp float;
+
+layout(location = 0) in vec2 aPos;
+layout(location = 1) in vec2 aUv;
+
+uniform mat4 uProjectionMatrix;
+uniform mat4 uViewMatrix;
+uniform mat4 uModelMatrix;
+
+out vec2 vUv;
+
+void main() {
+  vUv = aUv;
+  gl_Position = uProjectionMatrix * uViewMatrix * uModelMatrix * vec4(aPos, 0.0, 1.0);
+}
+''';
+
+  static const String _panelFragmentShaderSource = '''#version 300 es
+precision highp float;
+
+in vec2 vUv;
+uniform sampler2D uTexture;
+
+out vec4 fragColor;
+
+void main() {
+  fragColor = texture(uTexture, vUv);
 }
 ''';
 }

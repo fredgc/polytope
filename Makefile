@@ -25,7 +25,14 @@ apk-release: $(ASSETS)
 
 aab: $(ASSETS)
 	@if [ -z "$$KEYSTORE_PW" ] && [ ! -f "$$HOME/.android/key.properties" ]; then \
-		read -rsp "Upload keystore password: " pw; echo ""; \
+		if [ -n "$$DISPLAY$$WAYLAND_DISPLAY" ] && command -v zenity >/dev/null 2>&1; then \
+			pw="$$(zenity --password --title='Android Upload Keystore')" || exit 1; \
+		elif [ -n "$$DISPLAY$$WAYLAND_DISPLAY" ] && [ -n "$$SSH_ASKPASS" ] && [ -x "$$SSH_ASKPASS" ]; then \
+			pw="$$("$$SSH_ASKPASS" "Upload keystore password:")" || exit 1; \
+		else \
+			read -rsp "Upload keystore password: " pw; echo ""; \
+		fi; \
+		[ -n "$$pw" ] || { echo "ERROR: Empty keystore password." >&2; exit 1; }; \
 		KEYSTORE_PW="$$pw" flutter build appbundle --release; \
 	else \
 		flutter build appbundle --release; \

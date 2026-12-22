@@ -150,6 +150,17 @@ class MySlider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sets the slider value directly without applying [sticky_radius] snapping.
+  /// Used by automated playback loops that manage sticky pauses themselves.
+  void setRawValue(double x) {
+    current_sticky = -1;
+    current_time_at_sticky_point = 0.0;
+    _value = x;
+    clamp();
+    findNextSticky();
+    notifyListeners();
+  }
+
   bool updateTime(double dt, {bool notifyOnChange = true}) {
     if (speed == 0) {
       // print("BLUE: speed is now zero.");

@@ -331,3 +331,74 @@ Perform these checks across supported locales (`en`, `es`, `de`, `fr`, `ja`,
 
   * [ ] Run `make audit` to verify zero layout overflows at `1.5x` text scaling
         and full compliance with `labeledTapTargetGuideline`.
+
+---
+
+## 6. Samsung Galaxy XR Setup & Debugging Notes
+
+### Hardware & ADB Connection
+
+* **Device**: Samsung Galaxy XR (`model: SM_I610`, `product: xrvst2ue`, paired
+  mDNS GUID `adb-R3GLB025NNZ-ZlgexI`).
+
+* **Wireless ADB (already paired)**: Wake the headset with Wireless debugging
+  enabled, discover the current port, and connect:
+
+  ```bash
+  adb mdns services
+  adb connect <IP>:<PORT>
+  ```
+
+* **Wired USB-C**: The external battery pack USB-C port is power-only. The
+  headset's data USB-C port is under the flush pop-out cap on the right
+  strap/temple.
+
+### Local WebXR Testing & DevTools
+
+* **Port forwarding** (`http://localhost:<PORT>` is a secure context for
+  WebXR; LAN IPs are not):
+
+  ```bash
+  adb -s <serial> reverse tcp:$FLUTTER_PORT tcp:$FLUTTER_PORT
+  adb -s <serial> shell am start \
+    -a android.intent.action.VIEW -d http://localhost:$FLUTTER_PORT
+  ```
+
+* **Remote Chrome DevTools**: Open `chrome://inspect/#devices` on `raven`, or
+  forward directly:
+
+  ```bash
+  adb -s <serial> forward tcp:9222 localabstract:chrome_devtools_remote
+  ```
+
+### Current WebXR Status (TODO `[5]` In Progress)
+
+* **Fixes in `lib/xr_support_web.dart` (uncommitted)**:
+
+  * Replaced broken `(session as dynamic).updateRenderState(...)` with typed
+    `webxr.XRRenderStateInit.$(JSObject())..baseLayer = baseLayer`.
+
+  * Added `VR / AR / Inline` capability readout on `WebXRWidget`.
+
+  * Added `WEBXR:` step logs (`1..7` + first 3 frames) and `try/catch` in
+    `onFrameCallback` that calls `session.end()` on error.
+
+* **Observed failure**: Entering WebXR launched
+  `com.android.chrome/org.chromium.components.webxr.XrHostActivity`
+  (`openXrRendering=true`), logged `Empty or non existing buffer`, became
+  unresponsive, and then crashed Chrome.
+
+* **Next steps after reboot**:
+
+  1. Connect via Wireless ADB, attach `chrome://inspect/#devices` to the
+     `localhost` tab *before* tapping Enter XR, and capture the `WEBXR:`
+     console output and `adb logcat` crash stack.
+
+  2. Check whether `await gl.makeXRCompatible()` is needed, whether
+     `immersive-ar` behaves differently from `immersive-vr`, and whether a
+     release/staging build (`make stage`) behaves differently from DDC debug
+     mode.
+
+  3. If Chrome still crashes in `XrHostActivity`, test a minimal standalone
+     WebXR HTML page on the headset to isolate a Chrome/WebXR bug from Flutter
+     CanvasKit + second WebGL2 context interaction.

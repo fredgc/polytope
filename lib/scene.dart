@@ -258,11 +258,17 @@ class Scene {
       slice = null;
       updateList();
     } else {
-      slice = Slice(polytope, points, drawables, () {
-        // print("BLUE: Scene heard startAnimation.");
-        startAnimation?.call();
-        updateScene();
-      });
+      slice = Slice(
+        polytope,
+        points,
+        drawables,
+        () {
+          // print("BLUE: Scene heard startAnimation.");
+          startAnimation?.call();
+          updateScene();
+        },
+        direction: transform.sliceDirection(polytope.dim),
+      );
       slice!.addListener(updateScene);
       updateScene();
     }
