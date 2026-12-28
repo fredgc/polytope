@@ -102,3 +102,36 @@ La barre supérieure contient plusieurs commandes :
     par ligne. Sur un curseur, appuyez sur **Sélectionner** pour éditer,
     **Gauche / Droite** pour ajuster, puis **Sélectionner** ou **Retour** pour
     valider.
+
+## XR (WebXR et Android XR)
+
+-   **Entrer et quitter** : Les casques OpenXR s'ouvrent sur un écran d'accueil
+    2D avec **Enter XR**, **2D App View**, Paramètres, Aide et Langue. Dans
+    WebXR, touchez le bouton XR pour lancer AR (passthrough) ou VR (opaque).
+    Utilisez **Exit XR** sur le panneau flottant pour quitter.
+
+-   **Pointer et pincer** : Visez un bouton du panneau flottant avec le rayon
+    d'une main et pincez pour cliquer.
+
+-   **Pincement à une main** : Applique le mode actif du menu **Mode** (`R3`,
+    `R4`, `R5`, `Zolly`, `Move` ou `Scale`).
+
+-   **Lancer et arrêter** : Un geste rapide en mode rotation lance une rotation
+    continue ; pincer à nouveau le polytope l'arrête.
+
+-   **Pincement à deux mains** : Pincez avec les deux mains pour redimensionner
+    et déplacer le polytope en 3D.
+
+-   **Panneau de menu flottant** :
+
+    -   **Poignée supérieure** : Pincez et faites glisser la barre en haut pour
+        déplacer le panneau. Il s'oriente automatiquement vers vous.
+
+    -   **Ligne 1** : **Mode** (`R3`, `R4`, `R5`, `Zolly`, `Move`, `Scale`),
+        **Dim** (`2D`–`5D`), **Polytope** (les 8 polytopes réguliers ; changer
+        désactive la coupe), **Orient** (`Vertex`, `Edge`, `Face`, `3-Cell`,
+        `Stop Spin`, `Reset`) et **Exit XR**.
+
+    -   **Ligne 2** : Case **Slice** pour la coupe 3D, boutons **−** et **+**
+        pour régler la vitesse d'animation (pause ou `1×`–`3×`) et un large
+        **curseur de coupe**.

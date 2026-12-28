@@ -23,10 +23,11 @@ export 'xr_support_stub.dart'
 abstract class XRSupport {
   bool supported = false;
   bool isActive = false;
+  bool get isXrHeadset => false;
   Scene? scene;
   VoidCallback? onExitXR;
 
   Future<void> checkSupport();
-  Future<bool> switchToXR();
+  Future<bool> switchToXR({bool opaque = false});
   Widget buildScene(BuildContext context);
 }

@@ -39,9 +39,11 @@ class PolyAppWidget extends StatefulWidget {
 }
 
 class PolyAppWidgetState extends State<PolyAppWidget>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   Scene scene;
   bool use_xr = false;
+  bool _showXrLanding = false;
+  bool _wasAnimatingBeforePause = false;
 
   late StreamSubscription _statusListener;
   late final MyAnimator animator; // Created in init state.
@@ -75,12 +77,17 @@ class PolyAppWidgetState extends State<PolyAppWidget>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     print("RED: PolyAppWidget initState.");
     widget.xr.scene = scene;
+    _showXrLanding = widget.xr.isXrHeadset;
     widget.xr.onExitXR = () {
       if (mounted) {
         setState(() {
           use_xr = false;
+          if (widget.xr.isXrHeadset) {
+            _showXrLanding = true;
+          }
         });
       }
     };
@@ -118,12 +125,32 @@ class PolyAppWidgetState extends State<PolyAppWidget>
   @override
   void dispose() {
     // print("RED: Displose of widget.");
+    WidgetsBinding.instance.removeObserver(this);
     _statusListener.cancel();
     debug_timer.cancel();
     HardwareKeyboard.instance.removeHandler(keyHandler);
     animator.dispose();
     scene.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (animator.isAnimating) {
+        _wasAnimatingBeforePause = true;
+        animator.pause();
+      }
+      final imageCache = PaintingBinding.instance.imageCache;
+      imageCache.clear();
+      imageCache.clearLiveImages();
+    } else if (state == AppLifecycleState.resumed) {
+      if (_wasAnimatingBeforePause) {
+        _wasAnimatingBeforePause = false;
+        animator.play();
+      }
+    }
   }
 
   bool keyHandler(KeyEvent event) {
@@ -149,6 +176,12 @@ class PolyAppWidgetState extends State<PolyAppWidget>
       if (constraints != _constraints) {
         _narrow = false;
         _constraints = constraints;
+      }
+      if (_showXrLanding) {
+        if (Settings.instance.status == SettingsStatus.NotInitialized) {
+          Settings.instance.initialize(context);
+        }
+        return _buildXrLandingPage(context);
       }
       final scaffold = PopScope(
         canPop: !scene.activeRotationMode,
@@ -179,6 +212,92 @@ class PolyAppWidgetState extends State<PolyAppWidget>
       }
       return scaffold;
     });
+  }
+
+  Widget _buildXrLandingPage(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: () {
+            Navigator.pushNamed(context, SettingsScreen.routeName);
+          },
+          icon: const Icon(Icons.settings),
+          tooltip: context.l10n.settingsTooltip,
+        ),
+        title: Text(context.l10n.appTitle),
+        actions: [
+          _makeButton(context.l10n.helpTooltip, Icons.help, () {
+            Navigator.pushNamed(context, HelpScreen.routeName);
+          }),
+          _buildLanguageSwitcher(context),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.view_in_ar, size: 72, color: scheme.primary),
+                const SizedBox(height: 16),
+                Text(
+                  context.l10n.appTitle,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 32),
+                ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(minWidth: 260, minHeight: 56),
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      widget.xr.switchToXR(opaque: false);
+                    },
+                    icon: const Icon(Icons.view_in_ar, size: 28),
+                    label: Text(
+                      'AR Mode (Passthrough)',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: scheme.onPrimary,
+                          ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(minWidth: 260, minHeight: 56),
+                  child: FilledButton.tonalIcon(
+                    onPressed: () {
+                      widget.xr.switchToXR(opaque: true);
+                    },
+                    icon: const Icon(Icons.vrpano, size: 28),
+                    label: Text(
+                      'VR Mode (Opaque)',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(minWidth: 260, minHeight: 48),
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _showXrLanding = false;
+                      });
+                    },
+                    icon: const Icon(Icons.view_quilt),
+                    label: const Text('2D App View'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   PreferredSizeWidget makeAppBar(BuildContext context) {
@@ -288,6 +407,11 @@ class PolyAppWidgetState extends State<PolyAppWidget>
       list.add(
           _makeButton(context.l10n.switchToArTooltip, Icons.view_in_ar, () {
         print("RED: switch to XR.");
+        if (widget.xr.isXrHeadset) {
+          setState(() {
+            _showXrLanding = true;
+          });
+        }
         widget.xr.switchToXR().then((bool itWorked) {
           print("it_worked = $itWorked");
           setState(() {

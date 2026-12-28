@@ -1,12 +1,12 @@
 {
-    "name": "polytope",
-    "short_name": "polytope",
+    "name": "Polytope Drawing Tool",
+    "short_name": "Polytope",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#9300ff",
-    "theme_color": "#ff00f4",
-    "description": "A Polytope Drawing Tool.",
-    "orientation": "portrait-primary",
+    "background_color": "#F8F1F6",
+    "theme_color": "#9C27B0",
+    "description": "Interactive 2D, 3D, 4D, and 5D regular polytope drawing tool with N-dimensional rotation, hyperplane slicing, depth cues, and WebXR support.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

@@ -93,3 +93,37 @@ The top bar contains several controls:
 -   **Settings**: Use **Up / Down** to step through settings one row at a time.
     On slider settings, press **Select** to enter edit mode, **Left / Right**
     to adjust the value, and **Select** or **Back** to finish.
+
+## XR (WebXR & Android XR)
+
+-   **Enter & Exit**: OpenXR headsets open on a 2D landing page with **Enter
+    XR**, **2D App View**, Settings, Help, and Language. In WebXR, tap the XR
+    button to launch AR (passthrough) or VR (opaque). Press **Exit XR** on the
+    floating panel to leave XR mode.
+
+-   **Point & Pinch**: Aim either hand ray at a button on the floating panel
+    and pinch to click.
+
+-   **Single-Hand Pinch & Drag**: Applies the active mode from the **Mode**
+    menu (`R3`, `R4`, `R5`, `Zolly`, `Move`, or `Scale`).
+
+-   **Fling & Catch**: Flinging in a rotation mode imparts continuous spin;
+    pinching the polytope again stops its spin.
+
+-   **Two-Hand Pinch**: Pinch with both hands to scale and move the polytope in
+    3D space.
+
+-   **Floating Menu Panel**:
+
+    -   **Top Grab Tab**: Pinch and drag the pill-shaped tab at the top edge to
+        reposition the panel. It rotates automatically to face you.
+
+    -   **Row 1**: **Mode** (`R3`, `R4`, `R5`, `Zolly`, `Move`, `Scale`),
+        **Dim** (`2D`–`5D`), **Polytope** (all 8 regular polytopes; changing
+        polytopes turns slicing off), **Orient** (`Vertex`, `Edge`, `Face`,
+        `3-Cell`, `Stop Spin`, `Reset`), and **Exit XR**.
+
+    -   **Row 2**: **Slice** checkbox to toggle the 3D cross-section, **−** and
+        **+** buttons to adjust slice animation speed between paused and
+        `1×`–`3×`, and a wide draggable **Slice Slider** (with sticky stops at
+        vertex transitions in WebXR).

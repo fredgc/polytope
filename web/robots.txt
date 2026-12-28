@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://polytope.gchouse.org/sitemap.xml

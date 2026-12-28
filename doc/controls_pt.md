@@ -99,3 +99,36 @@ A barra superior contém vários controles:
     linha. Em controles deslizantes, pressione **Selecionar** para editar,
     **Esquerda / Direita** para ajustar e **Selecionar** ou **Voltar** para
     concluir.
+
+## XR (WebXR e Android XR)
+
+-   **Entrar e sair**: Headsets OpenXR abrem em uma tela inicial 2D com **Enter
+    XR**, **2D App View**, Configurações, Ajuda e Idioma. No WebXR, toque no
+    botão XR para iniciar AR (passthrough) ou VR (opaco). Pressione **Exit XR**
+    no painel flutuante para sair.
+
+-   **Apontar e pinçar**: Aponte o raio de qualquer mão para um botão no painel
+    flutuante e pince para clicar.
+
+-   **Pinça e arrasto com uma mão**: Aplica o modo ativo do menu **Mode**
+    (`R3`, `R4`, `R5`, `Zolly`, `Move` ou `Scale`).
+
+-   **Impulsionar e parar**: Arrastar rápido em modo de rotação inicia rotação
+    contínua; pinçar o politopo novamente para o giro.
+
+-   **Pinça com duas mãos**: Pince com as duas mãos para redimensionar e mover
+    o politopo no espaço 3D.
+
+-   **Painel de menu flutuante**:
+
+    -   **Alça superior**: Pince e arraste a barra superior para reposicionar o
+        painel. Ele gira automaticamente para ficar voltado a você.
+
+    -   **Linha 1**: **Mode** (`R3`, `R4`, `R5`, `Zolly`, `Move`, `Scale`),
+        **Dim** (`2D`–`5D`), **Polytope** (todos os 8 politopos regulares;
+        trocar desativa o corte), **Orient** (`Vertex`, `Edge`, `Face`,
+        `3-Cell`, `Stop Spin`, `Reset`) e **Exit XR**.
+
+    -   **Linha 2**: Caixa **Slice** para o corte 3D, botões **−** e **+** para
+        ajustar a velocidade da animação (pausa ou `1×`–`3×`) e um amplo
+        **controle de corte**.

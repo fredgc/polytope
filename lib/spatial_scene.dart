@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
@@ -119,15 +120,25 @@ class SpatialScene {
   int get sphereCount => spheres.length;
   int get cylinderCount => cylinders.length;
 
+  /// Returns a thickness scale factor in [0.2, 1.0] based on [edgeCount].
+  /// Keeps the 3D simplex (6 edges) at 1.0, reduces the 4D cube (32 edges)
+  /// to ~0.43, and clamps dense polytopes (600-cell with 720 edges, 120-cell
+  /// with 1200 edges) at 0.2.
+  static double edgeThicknessScale(int edgeCount) {
+    if (edgeCount <= 6) return 1.0;
+    return math.sqrt(6.0 / edgeCount).clamp(0.2, 1.0);
+  }
+
   /// Updates spatial geometry from the 2D [scene].
   void updateFromScene(Scene scene) {
+    final double densityScale = edgeThicknessScale(scene.polytope.edges.length);
     final double polyEdgeScale = Scene.poly_edge_thickness.value / 2.0;
     final double sliceEdgeScale = Slice.slice_edge_thickness.value / 2.0;
     final double vertexScale = Scene.vertex_radius.value / 2.0;
-    edgeRadius = baseEdgeRadius * polyEdgeScale;
-    sliceEdgeRadius = baseEdgeRadius * sliceEdgeScale;
-    vertexRadius = baseVertexRadius * vertexScale;
-    sliceVertexRadius = baseVertexRadius * vertexScale;
+    edgeRadius = baseEdgeRadius * polyEdgeScale * densityScale;
+    sliceEdgeRadius = baseEdgeRadius * sliceEdgeScale * densityScale;
+    vertexRadius = baseVertexRadius * vertexScale * densityScale;
+    sliceVertexRadius = baseVertexRadius * vertexScale * densityScale;
 
     update(
       scene.polytope,

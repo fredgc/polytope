@@ -97,5 +97,47 @@ void main() {
       // Base cube has 12 edges, slice adds intersecting edge segments
       expect(spatial.cylinderCount, greaterThan(12));
     });
+
+    test('edgeThicknessScale scales smoothly by edge count', () {
+      expect(SpatialScene.edgeThicknessScale(6), equals(1.0));
+      expect(SpatialScene.edgeThicknessScale(4), equals(1.0));
+      expect(SpatialScene.edgeThicknessScale(32), lessThan(0.5));
+      expect(SpatialScene.edgeThicknessScale(720), equals(0.2));
+      expect(SpatialScene.edgeThicknessScale(1200), equals(0.2));
+      expect(
+        SpatialScene.edgeThicknessScale(32),
+        lessThan(SpatialScene.edgeThicknessScale(12)),
+      );
+    });
+
+    test('updateFromScene scales edgeRadius based on polytope edge count', () {
+      Scene simplexScene = Scene();
+      simplexScene.setPolytope(Regular.simplex);
+      simplexScene.setDim(3);
+      simplexScene.updateScene();
+      SpatialScene simplexSpatial = SpatialScene();
+      simplexSpatial.updateFromScene(simplexScene);
+
+      Scene cubeScene = Scene();
+      cubeScene.setPolytope(Regular.cube);
+      cubeScene.setDim(4);
+      cubeScene.updateScene();
+      SpatialScene cubeSpatial = SpatialScene();
+      cubeSpatial.updateFromScene(cubeScene);
+
+      expect(cubeSpatial.edgeRadius, lessThan(simplexSpatial.edgeRadius * 0.5));
+      expect(
+        cubeSpatial.sliceEdgeRadius,
+        lessThan(simplexSpatial.sliceEdgeRadius * 0.5),
+      );
+      expect(
+        cubeSpatial.vertexRadius,
+        lessThan(simplexSpatial.vertexRadius * 0.5),
+      );
+      expect(
+        cubeSpatial.sliceVertexRadius,
+        lessThan(simplexSpatial.sliceVertexRadius * 0.5),
+      );
+    });
   });
 }
