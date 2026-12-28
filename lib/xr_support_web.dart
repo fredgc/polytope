@@ -92,7 +92,7 @@ class WebXRSupport extends XRSupport {
   }
 
   @override
-  Future<bool> switchToXR() async {
+  Future<bool> switchToXR({bool opaque = false}) async {
     final navigator = webxr.Navigator.$(web.window.navigator);
     final xr = navigator.xr;
     if (xr == null) {
@@ -209,9 +209,15 @@ class _WebXRWidgetState extends State<WebXRWidget> {
       final Set<String> selectingHands = {};
       final Set<String> menuClickHands = {};
       String? sliderDragHand;
+      String? panelDragHand;
+      double panelDragDist = 0.8;
+      double panelDragOffsetX = 0.0;
+      double panelDragOffsetY = 0.0;
+      double panelDragOffsetZ = 0.0;
       final Map<String, List<double>> lastHandPos = {};
       final Map<String, String?> handHoveredButton = {};
       final Map<String, double> handHoverCanvasX = {};
+      final Map<String, MenuHit> handHoverHit = {};
       double? prevTwoHandDist;
       List<double>? prevTwoHandMid;
 
@@ -246,6 +252,18 @@ class _WebXRWidgetState extends State<WebXRWidget> {
             final hovered = handHoveredButton[hand];
             if (hovered != null) {
               menuClickHands.add(hand);
+              if (hovered == 'grab_bar') {
+                panelDragHand = hand;
+                final hit = handHoverHit[hand];
+                if (hit != null) {
+                  panelDragDist = hit.t;
+                  panelDragOffsetX = menu.centerX - hit.x;
+                  panelDragOffsetY = menu.centerY - hit.y;
+                  panelDragOffsetZ = menu.centerZ - hit.z;
+                }
+                print('WEBXR: panel drag start ($hand)');
+                return;
+              }
               if (hovered == 'slice_slider') {
                 sliderDragHand = hand;
                 final cx = handHoverCanvasX[hand];
@@ -307,6 +325,9 @@ class _WebXRWidgetState extends State<WebXRWidget> {
             if (sliderDragHand == hand) {
               sliderDragHand = null;
             }
+            if (panelDragHand == hand) {
+              panelDragHand = null;
+            }
             final wasSelecting = selectingHands.remove(hand);
             menuClickHands.remove(hand);
             lastHandPos.remove(hand);
@@ -324,11 +345,7 @@ class _WebXRWidgetState extends State<WebXRWidget> {
                 }
                 final scene = widget.support.scene;
                 if (scene != null) {
-                  final CameraMovement mode = menu.twoHandMode
-                      ? ((hand == 'left' && scene.polytope.dim >= 4)
-                          ? CameraMovement.rotate4
-                          : CameraMovement.rotate3)
-                      : menu.handMode;
+                  final CameraMovement mode = menu.handMode;
                   if (mode == CameraMovement.rotate3 ||
                       mode == CameraMovement.rotate4 ||
                       mode == CameraMovement.rotate5) {
@@ -432,9 +449,13 @@ class _WebXRWidgetState extends State<WebXRWidget> {
             final scene = widget.support.scene;
             final inputSources = session.inputSources;
             final numInputs = inputSources.length.toDartInt;
+            final viewerMatrix = pose.transform.matrix.toDart;
+            final headX = viewerMatrix[12];
+            final headZ = viewerMatrix[14];
             String? anyHoveredButton;
             handHoveredButton.clear();
             handHoverCanvasX.clear();
+            handHoverHit.clear();
             for (int i = 0; i < numInputs; i++) {
               final src = inputSources[i.toJS];
               final hand = src.handedness;
@@ -452,6 +473,20 @@ class _WebXRWidgetState extends State<WebXRWidget> {
 
               currentHandPos[hand] = [px, py, pz];
 
+              if (panelDragHand == hand) {
+                final targetX = px + fx * panelDragDist + panelDragOffsetX;
+                final targetY = py + fy * panelDragDist + panelDragOffsetY;
+                final targetZ = pz + fz * panelDragDist + panelDragOffsetZ;
+                menu.setPositionAndFace(
+                  targetX,
+                  targetY,
+                  targetZ,
+                  headX,
+                  headZ,
+                );
+                anyHoveredButton = 'grab_bar';
+              }
+
               if (sliderDragHand == hand) {
                 final cx = menu.planeCanvasX(px, py, pz, fx, fy, fz);
                 if (cx != null) {
@@ -463,6 +498,7 @@ class _WebXRWidgetState extends State<WebXRWidget> {
               if (hit != null) {
                 handHoveredButton[hand] = hit.buttonId;
                 handHoverCanvasX[hand] = hit.canvasX;
+                handHoverHit[hand] = hit;
                 anyHoveredButton ??= hit.buttonId;
               }
 
@@ -507,6 +543,7 @@ class _WebXRWidgetState extends State<WebXRWidget> {
               scene,
               anyHoveredButton,
               draggingSlider: sliderDragHand != null,
+              draggingPanel: panelDragHand != null,
             );
             if (menu.needsUpload) {
               renderer.uploadPanelCanvas(menu.canvas);
@@ -564,11 +601,7 @@ class _WebXRWidgetState extends State<WebXRWidget> {
                     final dx = pos[0] - prev[0];
                     final dy = pos[1] - prev[1];
                     final dz = pos[2] - prev[2];
-                    final CameraMovement mode = menu.twoHandMode
-                        ? ((hand == 'left' && scene.polytope.dim >= 4)
-                            ? CameraMovement.rotate4
-                            : CameraMovement.rotate3)
-                        : menu.handMode;
+                    final CameraMovement mode = menu.handMode;
 
                     if (mode == CameraMovement.rotate3 ||
                         mode == CameraMovement.rotate4 ||

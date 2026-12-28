@@ -14,6 +14,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'help.dart';
 import 'l10n/l10n_extension.dart';
@@ -22,13 +23,20 @@ import 'settings.dart';
 import 'xr_support.dart';
 
 void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: Colors.transparent,
+  ));
+  // Cap raster image cache memory (32 MB) for Android memory vitals compliance.
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 32 * 1024 * 1024;
   print("RED: FDGC: Start of main.");
 
   XRSupport xr = getXRSupport();
   await xr.checkSupport();
   print("xr.supported  = ${xr.supported}.");
 
-  WidgetsFlutterBinding.ensureInitialized();
   await LocaleController.initialize();
   print("BLUE: kIsWeb = $kIsWeb.");
   print("Building app.");

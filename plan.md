@@ -103,12 +103,14 @@ space (VR).
 
 ### Current Gap on Android (`lib/xr_support_mobile.dart`)
 
-* `AndroidXRSupport` currently mounts a placeholder `ARView` from
-  `ar_flutter_plugin_2` (`showPlanes: true`, `showWorldOrigin: true`) without
+* `AndroidXRSupport` is currently a stub (`supported = false`, `switchToXR()`
+  returns `false`, `buildScene()` returns `SizedBox.shrink()`) without
   consuming `SpatialScene` buffers or rendering polytope geometry.
 
-* `AndroidXRSupport.checkSupport()` currently sets `supported = true`
-  unconditionally without querying device ARCore or OpenXR availability.
+* `AndroidXRSupport.checkSupport()` queries the native `org.gchouse.polytope/xr`
+  `MethodChannel` (`checkXrSupport`) for ARCore, OpenXR, and Android XR
+  spatial API availability, and keeps `supported = false` until the native
+  GLES3 renderer is wired up.
 
 * `AndroidXRSupport.buildScene()` lacks the 2D Flutter control overlay (exit
   button, polytope/dimension selectors, $R^4$ rotation pad, and slice slider).
@@ -206,26 +208,35 @@ Instead, the Android build will mirror the proven `WebXRRenderer` architecture:
 | 4     | ARCore Anchoring       | Plane tap placement, 4D drag, pinch scale  |
 | 5     | Android XR & Release   | OpenXR headset mode, device audit, release |
 
-### Phase 1: Android Manifest, Permissions & Capability Detection
+### Phase 1: Android Manifest, Permissions & Capability Detection (Done)
 
 * **Update `android/app/src/main/AndroidManifest.xml`**:
 
-  - Add `<uses-permission android:name="android.permission.CAMERA" />`.
+  - Added `<uses-permission android:name="android.permission.CAMERA" />` with
+    `<uses-feature android:name="android.hardware.camera"
+    android:required="false" />`.
 
-  - Add `<uses-feature android:name="android.hardware.camera.ar"
+  - Added `<uses-feature android:name="android.hardware.camera.ar"
     android:required="false" />` and `<meta-data
     android:name="com.google.ar.core" android:value="optional" />` so the app
     remains installable on non-AR devices.
 
-  - Add Android XR spatial activity metadata so Android XR headsets can launch
-    the app in spatial panel or full-space mode.
+  - Added optional Android XR `<uses-feature>` entries
+    (`android.software.xr.api.openxr` and `android.software.xr.api.spatial`,
+    both `required="false"`).
 
 * **Runtime Capability Check (`AndroidXRSupport.checkSupport`)**:
 
-  - Query the native platform channel for ARCore availability
-    (`ArCoreApk.getInstance().checkAvailability`) or Android XR / OpenXR
-    runtime presence, and set `supported` accurately instead of hardcoding
-    `true`.
+  - Added `MethodChannel("org.gchouse.polytope/xr")` in `MainActivity.kt` with
+    `checkXrSupport()` returning `{arCore, openXr, androidXr}` via
+    `PackageManager` feature and package checks.
+
+  - Moved `WidgetsFlutterBinding.ensureInitialized()` before
+    `xr.checkSupport()` in `lib/main.dart`.
+
+  - `AndroidXRSupport.checkSupport()` populates `hasArCore`, `hasOpenXr`, and
+    `hasAndroidXr`, and keeps `supported = false` until Phase 3 implements the
+    native GLES3 renderer.
 
 ### Phase 2: Flutter XR Overlay & Animation Sync (`lib/xr_support_mobile.dart`)
 

@@ -100,3 +100,36 @@ La barra superior contiene varios controles:
 -   **Configuración**: Usa **Arriba / Abajo** para pasar de un ajuste a otro.
     En los deslizadores, pulsa **Seleccionar** para editar, **Izquierda /
     Derecha** para cambiar el valor y **Seleccionar** o **Atrás** para salir.
+
+## XR (WebXR y Android XR)
+
+-   **Entrar y salir**: Los visores OpenXR abren una pantalla 2D inicial con
+    **Enter XR**, **2D App View**, Configuración, Ayuda e Idioma. En WebXR,
+    pulsa el botón XR para entrar en AR (passthrough) o VR (opaco). Pulsa
+    **Exit XR** en el panel flotante para salir.
+
+-   **Apuntar y pellizcar**: Apunta con el rayo de cualquier mano a un botón
+    del panel flotante y pellizca para hacer clic.
+
+-   **Pellizco y arrastre con una mano**: Aplica el modo activo del menú
+    **Mode** (`R3`, `R4`, `R5`, `Zolly`, `Move` o `Scale`).
+
+-   **Impulsar y detener**: Arrastrar rápido en un modo de rotación inicia giro
+    continuo; volver a pellizcar el politopo lo detiene.
+
+-   **Pellizco con dos manos**: Pellizca con ambas manos para escalar y mover
+    el politopo en el espacio 3D.
+
+-   **Panel de menú flotante**:
+
+    -   **Pestaña superior**: Pellizca y arrastra la barra superior para mover
+        el panel. Gira automáticamente para mirarte.
+
+    -   **Fila 1**: **Mode** (`R3`, `R4`, `R5`, `Zolly`, `Move`, `Scale`),
+        **Dim** (`2D`–`5D`), **Polytope** (los 8 politopos regulares; cambiar
+        desactiva el corte), **Orient** (`Vertex`, `Edge`, `Face`, `3-Cell`,
+        `Stop Spin`, `Reset`) y **Exit XR**.
+
+    -   **Fila 2**: Casilla **Slice** para activar el corte 3D, botones **−** y
+        **+** para cambiar la velocidad de animación (pausa o `1×`–`3×`) y un
+        amplio **deslizador de corte**.

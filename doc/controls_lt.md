@@ -97,3 +97,36 @@ Viršutinėje juostoje yra keli valdikliai:
 -   **Nustatymai**: **Aukštyn / Žemyn** pereina po vieną eilutę. Slankikliuose
     **Pasirinkti** įjungia redagavimo režimą, **Kairėn / Dešinėn** keičia
     reikšmę, o **Pasirinkti** arba **Atgal** užbaigia.
+
+## XR (WebXR ir Android XR)
+
+-   **Įėjimas ir išėjimas**: OpenXR akiniai atveria 2D pradžios ekraną su
+    **Enter XR**, **2D App View**, Nustatymais, Pagalba ir Kalba. WebXR režime
+    paspauskite XR mygtuką, kad įjungtumėte AR (passthrough) arba VR. Išeikite
+    su **Exit XR** slankiojančiame skydelyje.
+
+-   **Nukreipimas ir žnybtelėjimas**: Nukreipkite bet kurios rankos spindulį į
+    skydelio mygtuką ir suglauskite pirštus, kad paspaustumėte.
+
+-   **Vienos rankos tempimas**: Taiko aktyvų režimą iš meniu **Mode** (`R3`,
+    `R4`, `R5`, `Zolly`, `Move` arba `Scale`).
+
+-   **Inercija ir sustabdymas**: Greitas judesys sukimosi režime paleidžia
+    nuolatinį sukimąsi; dar kartą suėmus politopą jis sustoja.
+
+-   **Dviejų rankų žnybtelėjimas**: Suimkite abiem rankomis, kad pakeistumėte
+    politopo mastelį ir padėtį 3D erdvėje.
+
+-   **Slankiojantis meniu skydelis**:
+
+    -   **Viršutinė rankenėlė**: Suglauskite ir tempkite viršutinę juostą, kad
+        perkeltumėte skydelį. Jis automatiškai pasisuka į jus.
+
+    -   **1 eilutė**: **Mode** (`R3`, `R4`, `R5`, `Zolly`, `Move`, `Scale`),
+        **Dim** (`2D`–`5D`), **Polytope** (visi 8 taisyklingieji politopai;
+        pakeitus pjūvis išjungiamas), **Orient** (`Vertex`, `Edge`, `Face`,
+        `3-Cell`, `Stop Spin`, `Reset`) ir **Exit XR**.
+
+    -   **2 eilutė**: **Slice** žymimasis laukelis 3D pjūviui, **−** ir **+**
+        mygtukai animacijos greičiui (pauzė arba `1×`–`3×`) ir platus
+        **pjūvio slankiklis**.

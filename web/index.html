@@ -33,18 +33,33 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A Polytope drawing tool.">
+  <meta name="description" content="Interactive 2D, 3D, 4D, and 5D regular polytope drawing tool with N-dimensional rotation, hyperplane slicing, depth cues, and WebXR support.">
 
-  <!-- iOS meta tags & icons -->
+  <!-- Open Graph / Social Link Previews -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Polytope Drawing Tool">
+  <meta property="og:description" content="Interactive 2D, 3D, 4D, and 5D regular polytope drawing tool with N-dimensional rotation, hyperplane slicing, depth cues, and WebXR support.">
+  <meta property="og:url" content="https://polytope.gchouse.org/">
+  <meta property="og:image" content="https://polytope.gchouse.org/icons/Icon-512.png">
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Polytope Drawing Tool">
+  <meta name="twitter:description" content="Interactive 2D, 3D, 4D, and 5D regular polytope drawing tool with N-dimensional rotation, hyperplane slicing, depth cues, and WebXR support.">
+  <meta name="twitter:image" content="https://polytope.gchouse.org/icons/Icon-512.png">
+
+  <!-- PWA / iOS meta tags & icons -->
+  <meta name="theme-color" content="#9C27B0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171216" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="polytope">
-  <link rel="apple-touch-icon" href="icon-512.png">
+  <meta name="apple-mobile-web-app-title" content="Polytope">
+  <link rel="apple-touch-icon" href="icons/Icon-512.png">
 
   <!-- Favicon -->
-  <link rel="icon" href="favicon.png"/>
+  <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>polytope</title>
+  <title>Polytope Drawing Tool</title>
   <link rel="manifest" href="manifest.json">
 
   <!-- This is used by InAppWebView. -->
@@ -53,5 +68,11 @@
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>
+  <noscript>
+    <p>Polytope Drawing Tool requires JavaScript to run. It lets you
+    construct, rotate, project, and slice regular polytopes in 2D, 3D, 4D,
+    and 5D. <a href="privacy.html">Privacy Policy</a> ·
+    <a href="terms.html">Terms of Service</a>.</p>
+  </noscript>
 </body>
 </html>

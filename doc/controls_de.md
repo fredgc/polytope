@@ -102,3 +102,36 @@ Die obere Leiste enthält mehrere Steuerelemente:
 -   **Einstellungen**: Mit **Hoch / Runter** wechseln Sie Zeile für Zeile. Bei
     Schiebereglern aktiviert **Auswählen** den Bearbeitungsmodus; **Links /
     Rechts** ändern den Wert, **Auswählen** oder **Zurück** beenden ihn.
+
+## XR (WebXR & Android XR)
+
+-   **Starten & Beenden**: OpenXR-Headsets starten auf einer 2D-Startseite mit
+    **Enter XR**, **2D App View**, Einstellungen, Hilfe und Sprache. Tippen Sie
+    in WebXR auf die XR-Schaltfläche für AR (Passthrough) oder VR (undurchsichtig).
+    **Exit XR** auf dem schwebenden Panel beendet den XR-Modus.
+
+-   **Zeigen & Kneifen**: Richten Sie den Strahl einer Hand auf eine Taste des
+    schwebenden Panels und kneifen Sie zum Klicken.
+
+-   **Einhändiges Ziehen**: Wendet den aktiven Modus aus dem Menü **Mode** an
+    (`R3`, `R4`, `R5`, `Zolly`, `Move` oder `Scale`).
+
+-   **Schwung & Stopp**: Eine Schwungbewegung im Rotationsmodus startet eine
+    kontinuierliche Drehung; erneutes Greifen des Polytops stoppt sie.
+
+-   **Zweihändiges Kneifen**: Mit beiden Händen gleichzeitig greifen, um das
+    Polytop im 3D-Raum zu skalieren und zu verschieben.
+
+-   **Schwebendes Menüpanel**:
+
+    -   **Obere Griffleiste**: Ziehen Sie die Leiste am oberen Rand, um das
+        Panel zu verschieben. Es dreht sich automatisch zu Ihnen.
+
+    -   **Zeile 1**: **Mode** (`R3`, `R4`, `R5`, `Zolly`, `Move`, `Scale`),
+        **Dim** (`2D`–`5D`), **Polytope** (alle 8 regulären Polytope; ein
+        Wechsel schaltet den Schnitt aus), **Orient** (`Vertex`, `Edge`,
+        `Face`, `3-Cell`, `Stop Spin`, `Reset`) und **Exit XR**.
+
+    -   **Zeile 2**: Kontrollkästchen **Slice** für den 3D-Schnitt, die Tasten
+        **−** und **+** für die Animationsgeschwindigkeit (pausiert bis
+        `1×`–`3×`) sowie ein breiter **Schnitt-Schieberegler**.
